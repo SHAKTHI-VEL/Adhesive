@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(terraform apply tfplan*)",
-      "Bash(terraform -chdir=* apply tfplan*)"
-    ]
-  }
-}
