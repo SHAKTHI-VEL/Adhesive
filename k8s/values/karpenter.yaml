@@ -1,0 +1,25 @@
+# Runs on the system node group: Karpenter cannot provision the nodes it runs on.
+replicas: 1
+
+serviceAccount:
+  name: karpenter
+
+nodeSelector:
+  kubernetes.io/os: linux
+  role: system
+
+tolerations:
+  - key: CriticalAddonsOnly
+    operator: Exists
+
+controller:
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 768Mi
+
+settings:
+  clusterName: ${cluster_name}
+  interruptionQueue: ${interruption_queue}

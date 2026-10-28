@@ -1,0 +1,10 @@
+*.tfstate*
+.terraform/
+*.tfplan
+tfplan
+*.pem
+*.p8
+.env
+kubeconfig*
+terraform.tfvars
+charts/

@@ -1,0 +1,24 @@
+source:
+  type: mysql
+  serviceName: mysql_shop
+  serviceConnection:
+    config:
+      type: Mysql
+      username: ${MYSQL_USER}
+      authType:
+        password: ${MYSQL_PASSWORD}
+      hostPort: mysql.sources:3306
+      databaseSchema: shop
+  sourceConfig:
+    config:
+      type: DatabaseMetadata
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: http://openmetadata.catalog:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_JWT_TOKEN}

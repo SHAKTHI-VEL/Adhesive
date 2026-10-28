@@ -1,0 +1,60 @@
+# One-shot Jobs. Applied after Elasticsearch/Kibana exist; they wait for the service to answer.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: es-bootstrap
+  namespace: logging
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      nodeSelector:
+        karpenter.sh/nodepool: general
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1
+          env:
+            - name: ES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: logs-es-elastic-user
+                  key: elastic
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              ES=https://logs-es-http.logging.svc:9200
+              put() { curl -ksS --fail-with-body -u "elastic:$ES_PASSWORD" -X PUT -H 'Content-Type: application/json' "$ES$1" -d "$2"; echo; }
+              until curl -ksS -u "elastic:$ES_PASSWORD" "$ES/_cluster/health" >/dev/null; do sleep 5; done
+              put /_ilm/policy/logs-2d '{"policy":{"phases":{"hot":{"actions":{}},"delete":{"min_age":"2d","actions":{"delete":{}}}}}}'
+              put /_index_template/logs-k8s '{"index_patterns":["logs-k8s-*"],"priority":500,"template":{"settings":{"number_of_replicas":0,"index.lifecycle.name":"logs-2d"}}}'
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kibana-bootstrap
+  namespace: logging
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      nodeSelector:
+        karpenter.sh/nodepool: general
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1
+          env:
+            - name: ES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: logs-es-elastic-user
+                  key: elastic
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              KB=http://kibana-kb-http.logging.svc:5601/kibana
+              until curl -sS -u "elastic:$ES_PASSWORD" "$KB/api/status" | grep -q '"level":"available"'; do sleep 5; done
+              curl -sS --fail-with-body -u "elastic:$ES_PASSWORD" -X POST -H 'kbn-xsrf: true' -H 'Content-Type: application/json' \
+                "$KB/api/data_views/data_view" \
+                -d '{"override":true,"data_view":{"id":"logs-k8s","title":"logs-k8s-*","name":"logs-k8s-*","timeFieldName":"@timestamp"}}'

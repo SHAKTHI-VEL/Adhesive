@@ -1,0 +1,77 @@
+# Task pods run as the airflow-worker service account (the one bound to Pod Identity).
+# The chart already grants it pod management in the airflow namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: airflow-spark-submitter
+  namespace: spark
+rules:
+  - apiGroups: [sparkoperator.k8s.io]
+    resources: [sparkapplications, sparkapplications/status]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch, patch, delete]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: airflow-spark-submitter
+  namespace: spark
+subjects:
+  - { kind: ServiceAccount, name: airflow-worker, namespace: airflow }
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: airflow-spark-submitter
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: airflow-generator-toggle
+  namespace: sources
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get]
+  - apiGroups: [apps]
+    resources: [deployments/scale]
+    verbs: [get, patch, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: airflow-generator-toggle
+  namespace: sources
+subjects:
+  - { kind: ServiceAccount, name: airflow-worker, namespace: airflow }
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: airflow-generator-toggle
+---
+# Credentials the OpenMetadata ingestion pods substitute into their workflow files.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ingestion-env
+  namespace: airflow
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { kind: ClusterSecretStore, name: aws-sm }
+  target:
+    name: ingestion-env
+  data:
+    - { secretKey: MYSQL_USER, remoteRef: { key: glue-oss-poc/mysql, property: app_user } }
+    - { secretKey: MYSQL_PASSWORD, remoteRef: { key: glue-oss-poc/mysql, property: app_password } }
+    - { secretKey: PG_USER, remoteRef: { key: glue-oss-poc/postgres, property: app_user } }
+    - { secretKey: PG_PASSWORD, remoteRef: { key: glue-oss-poc/postgres, property: app_password } }
+    - { secretKey: AIRFLOW_DB_USER, remoteRef: { key: glue-oss-poc/platform-db, property: airflow_user } }
+    - { secretKey: AIRFLOW_DB_PASSWORD, remoteRef: { key: glue-oss-poc/platform-db, property: airflow_password } }
+    - { secretKey: OM_JWT_TOKEN, remoteRef: { key: glue-oss-poc/openmetadata, property: jwt_token } }

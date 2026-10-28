@@ -1,0 +1,57 @@
+# Operators installed in Phase 2 expose metrics on pods but ship no Service for them.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: karpenter
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [kube-system]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: karpenter
+  podMetricsEndpoints:
+    - port: http-metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: aws-load-balancer-controller
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [kube-system]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: aws-load-balancer-controller
+  podMetricsEndpoints:
+    - port: metrics-server
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: external-secrets
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [external-secrets]
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: external-secrets
+  podMetricsEndpoints:
+    - port: metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: spark-operator
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [spark-operator]
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: spark-operator
+      app.kubernetes.io/component: controller
+  podMetricsEndpoints:
+    - port: metrics

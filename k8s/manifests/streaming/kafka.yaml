@@ -1,0 +1,55 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: dual
+  namespace: streaming
+  labels:
+    strimzi.io/cluster: kafka
+spec:
+  replicas: 1
+  roles: [controller, broker]
+  storage:
+    type: jbod
+    volumes:
+      - { id: 0, type: persistent-claim, size: 10Gi, class: gp3, deleteClaim: true, kraftMetadata: shared }
+  jvmOptions:
+    "-Xms": 768m
+    "-Xmx": 1g
+  resources:
+    requests: { cpu: 500m, memory: 2Gi }
+    limits: { memory: 2560Mi }
+  template:
+    pod:
+      metadata:
+        annotations:
+          karpenter.sh/do-not-disrupt: "true"
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - { key: karpenter.sh/nodepool, operator: In, values: [general] }
+---
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata:
+  name: kafka
+  namespace: streaming
+spec:
+  kafka:
+    version: 4.2.2
+    metadataVersion: 4.2-IV1
+    listeners:
+      - { name: plain, port: 9092, type: internal, tls: false }
+    config:
+      offsets.topic.replication.factor: 1
+      transaction.state.log.replication.factor: 1
+      transaction.state.log.min.isr: 1
+      default.replication.factor: 1
+      min.insync.replicas: 1
+      auto.create.topics.enable: true
+  entityOperator:
+    topicOperator: {}
+  kafkaExporter:
+    topicRegex: ".*"
+    groupRegex: ".*"

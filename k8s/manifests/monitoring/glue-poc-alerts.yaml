@@ -1,0 +1,61 @@
+# Metric names checked against live /metrics, except the two marked "verify in Phase 6":
+# their series only exist once a DAG has run / a connector exists.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: glue-poc-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: glue-poc
+      rules:
+        - alert: AirflowDagRunFailed
+          # verify in Phase 6: statsd-exporter name for failed DAG run durations.
+          expr: sum by (dag_id) (increase(airflow_dagrun_duration_failed_count[10m])) > 0
+          labels: { severity: warning }
+          annotations:
+            summary: "Airflow DAG {{ $labels.dag_id }} failed"
+        - alert: SparkApplicationFailed
+          expr: increase(spark_application_failure_count[10m]) > 0 or increase(spark_application_failed_submission_count[10m]) > 0
+          labels: { severity: warning }
+          annotations:
+            summary: "A SparkApplication failed in the last 10 minutes"
+        - alert: KafkaConnectTaskNotRunning
+          # verify in Phase 6: the status metric comes from the connect-metrics JMX rules.
+          expr: kafka_connect_connector_task_status{status!="running"} == 1
+          for: 5m
+          labels: { severity: critical }
+          annotations:
+            summary: "Connector {{ $labels.connector }} task {{ $labels.task }} is {{ $labels.status }}"
+        - alert: KafkaConnectWorkerDown
+          expr: up{job="streaming/kafka-connect"} == 0
+          for: 5m
+          labels: { severity: critical }
+          annotations:
+            summary: "Kafka Connect worker is not being scraped"
+        - alert: CNPGInstanceDown
+          expr: cnpg_collector_up == 0
+          for: 2m
+          labels: { severity: critical }
+          annotations:
+            summary: "Postgres instance {{ $labels.namespace }}/{{ $labels.pod }} is down"
+        - alert: FluentBitOutputErrors
+          expr: sum by (pod) (rate(fluentbit_output_errors_total[5m])) > 0
+          for: 5m
+          labels: { severity: warning }
+          annotations:
+            summary: "Fluent Bit {{ $labels.pod }} is failing to ship logs"
+        - alert: ElasticsearchClusterRed
+          # A single node is yellow by design; only red matters.
+          expr: elasticsearch_cluster_health_status{color="red"} == 1
+          for: 2m
+          labels: { severity: critical }
+          annotations:
+            summary: "Elasticsearch cluster health is red"
+        - alert: KarpenterNodesNotReady
+          # Node ownership is not exposed as a label by kube-state-metrics, so this covers every node.
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: "Node {{ $labels.node }} has not been Ready for 10 minutes"

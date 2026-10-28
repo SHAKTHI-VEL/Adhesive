@@ -1,0 +1,110 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: platform-db-airflow
+  namespace: platform-db
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { kind: ClusterSecretStore, name: aws-sm }
+  target:
+    name: platform-db-airflow
+    template:
+      type: kubernetes.io/basic-auth
+  data:
+    - { secretKey: username, remoteRef: { key: glue-oss-poc/platform-db, property: airflow_user } }
+    - { secretKey: password, remoteRef: { key: glue-oss-poc/platform-db, property: airflow_password } }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: platform-db-hive-metastore
+  namespace: platform-db
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { kind: ClusterSecretStore, name: aws-sm }
+  target:
+    name: platform-db-hive-metastore
+    template:
+      type: kubernetes.io/basic-auth
+  data:
+    - { secretKey: username, remoteRef: { key: glue-oss-poc/platform-db, property: hive_metastore_user } }
+    - { secretKey: password, remoteRef: { key: glue-oss-poc/platform-db, property: hive_metastore_password } }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: platform-db-openmetadata
+  namespace: platform-db
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { kind: ClusterSecretStore, name: aws-sm }
+  target:
+    name: platform-db-openmetadata
+    template:
+      type: kubernetes.io/basic-auth
+  data:
+    - { secretKey: username, remoteRef: { key: glue-oss-poc/platform-db, property: openmetadata_user } }
+    - { secretKey: password, remoteRef: { key: glue-oss-poc/platform-db, property: openmetadata_password } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: platform-db
+  namespace: platform-db
+spec:
+  instances: 1
+  storage: { size: 10Gi, storageClass: gp3 }
+  resources:
+    requests: { cpu: 250m, memory: 1Gi }
+    limits: { memory: 1536Mi }
+  affinity:
+    nodeSelector: { karpenter.sh/nodepool: general }
+  inheritedMetadata:
+    annotations:
+      karpenter.sh/do-not-disrupt: "true"
+  monitoring:
+    enablePodMonitor: true
+  managed:
+    roles:
+      - name: airflow
+        ensure: present
+        login: true
+        passwordSecret: { name: platform-db-airflow }
+      - name: hive_metastore
+        ensure: present
+        login: true
+        passwordSecret: { name: platform-db-hive-metastore }
+      - name: openmetadata
+        ensure: present
+        login: true
+        passwordSecret: { name: platform-db-openmetadata }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: airflow
+  namespace: platform-db
+spec:
+  cluster: { name: platform-db }
+  name: airflow
+  owner: airflow
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: hive-metastore
+  namespace: platform-db
+spec:
+  cluster: { name: platform-db }
+  name: hive_metastore
+  owner: hive_metastore
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: openmetadata
+  namespace: platform-db
+spec:
+  cluster: { name: platform-db }
+  name: openmetadata
+  owner: openmetadata

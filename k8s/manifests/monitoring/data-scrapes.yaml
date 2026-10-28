@@ -1,0 +1,78 @@
+# Scrape configs for the Phase 4 data components. Prometheus selects all monitors cluster-wide.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: airflow-statsd
+  namespace: airflow
+spec:
+  selector:
+    matchLabels: { component: statsd, release: airflow }
+  endpoints:
+    - { port: statsd-scrape, interval: 30s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: kafka-exporter
+  namespace: streaming
+spec:
+  selector:
+    matchLabels: { strimzi.io/name: kafka-kafka-exporter }
+  podMetricsEndpoints:
+    - { port: tcp-prometheus, interval: 30s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: kafka-connect
+  namespace: streaming
+spec:
+  selector:
+    matchLabels: { strimzi.io/kind: KafkaConnect }
+  podMetricsEndpoints:
+    - { port: tcp-prometheus, interval: 30s }
+---
+# The operator names the driver UI port spark-ui; the PrometheusServlet sink serves both paths.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: spark-drivers
+  namespace: spark
+spec:
+  selector:
+    matchLabels: { spark-role: driver }
+  podMetricsEndpoints:
+    - { port: spark-ui, path: /metrics/prometheus, interval: 15s }
+    - { port: spark-ui, path: /metrics/executors/prometheus, interval: 15s }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: connect-metrics
+  namespace: streaming
+data:
+  metrics-config.yml: |
+    lowercaseOutputName: true
+    lowercaseOutputLabelNames: true
+    rules:
+      - pattern: 'kafka.connect<type=connector-task-metrics, connector=(.+), task=(.+)><>status: ([a-z-]+)'
+        name: kafka_connect_connector_task_status
+        value: 1
+        labels: { connector: "$1", task: "$2", status: "$3" }
+        type: GAUGE
+      - pattern: 'kafka.connect<type=connector-metrics, connector=(.+)><>status: ([a-z-]+)'
+        name: kafka_connect_connector_status
+        value: 1
+        labels: { connector: "$1", status: "$2" }
+        type: GAUGE
+      - pattern: 'kafka.connect<type=connect-worker-metrics>([^:]+):'
+        name: kafka_connect_worker_$1
+        type: GAUGE
+      - pattern: 'kafka.connect<type=source-task-metrics, connector=(.+), task=(.+)><>(source-record-poll-total|source-record-write-total)'
+        name: kafka_connect_source_task_$3
+        labels: { connector: "$1", task: "$2" }
+        type: COUNTER
+      - pattern: 'kafka.connect<type=sink-task-metrics, connector=(.+), task=(.+)><>(sink-record-read-total|sink-record-send-total)'
+        name: kafka_connect_sink_task_$3
+        labels: { connector: "$1", task: "$2" }
+        type: COUNTER

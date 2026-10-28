@@ -1,0 +1,15 @@
+replicas: 1
+
+# Kafka resources live only in the streaming namespace.
+watchNamespaces:
+  - streaming
+
+nodeSelector:
+  karpenter.sh/nodepool: general
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 384Mi

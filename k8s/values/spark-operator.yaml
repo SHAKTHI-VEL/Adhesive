@@ -1,0 +1,37 @@
+spark:
+  jobNamespaces:
+    - spark
+  # Pod Identity is bound to the service account named "spark" (see 01-infra).
+  serviceAccount:
+    create: true
+    name: spark
+
+controller:
+  replicas: 1
+  nodeSelector:
+    karpenter.sh/nodepool: general
+  # The controller runs spark-submit as child JVMs inside this pod, and the batch DAG submits two at
+  # once; at 384Mi the kernel OOM-killed a child and the submission failed with no stack trace.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 768Mi
+    limits:
+      memory: 1536Mi
+
+# The webhook applies nodeSelector/tolerations/volumes from SparkApplication specs.
+webhook:
+  enable: true
+  replicas: 1
+  nodeSelector:
+    karpenter.sh/nodepool: general
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+prometheus:
+  metrics:
+    enable: true

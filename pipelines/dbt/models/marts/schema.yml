@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: One row per order with customer, payment and shipment status.
+    columns:
+      - { name: order_id, data_tests: [unique, not_null] }
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: { to: ref('stg_customers'), field: customer_id }
+      - { name: amount, data_tests: [not_null] }

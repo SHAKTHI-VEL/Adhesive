@@ -1,0 +1,31 @@
+apiVersion: kibana.k8s.elastic.co/v1
+kind: Kibana
+metadata:
+  name: kibana
+  namespace: logging
+spec:
+  version: ${es_version}
+  count: 1
+  elasticsearchRef:
+    name: logs
+  http:
+    # The ALB speaks plain HTTP to the pod.
+    tls:
+      selfSignedCertificate:
+        disabled: true
+  config:
+    server.basePath: /kibana
+    server.rewriteBasePath: true
+    server.publicBaseUrl: http://${alb}/kibana
+  podTemplate:
+    spec:
+      nodeSelector:
+        karpenter.sh/nodepool: general
+      containers:
+        - name: kibana
+          resources:
+            requests:
+              cpu: 200m
+              memory: 1Gi
+            limits:
+              memory: 1536Mi

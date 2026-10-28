@@ -1,0 +1,96 @@
+# Debezium reads the MySQL binlog and the Postgres WAL into Kafka; the Snowflake sink writes both to GLUE_POC.CDC.
+# Credentials are resolved by the Kubernetes secret config provider configured on the Connect cluster.
+# decimal.handling.mode=string keeps DECIMAL values readable in JSON (the default is base64 bytes).
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaConnector
+metadata:
+  name: mysql-cdc
+  namespace: streaming
+  labels:
+    strimzi.io/cluster: cdc
+spec:
+  class: io.debezium.connector.mysql.MySqlConnector
+  tasksMax: 1
+  config:
+    database.hostname: mysql.sources
+    database.port: 3306
+    database.user: debezium
+    database.password: ${secrets:streaming/connect-credentials:mysql-debezium-password}
+    database.server.id: 5400
+    topic.prefix: mysql
+    database.include.list: shop
+    schema.history.internal.kafka.bootstrap.servers: kafka-kafka-bootstrap.streaming:9092
+    schema.history.internal.kafka.topic: schema-history.mysql
+    snapshot.mode: initial
+    include.schema.changes: false
+    decimal.handling.mode: string
+    key.converter: org.apache.kafka.connect.json.JsonConverter
+    key.converter.schemas.enable: false
+    value.converter: org.apache.kafka.connect.json.JsonConverter
+    value.converter.schemas.enable: false
+    transforms: unwrap
+    transforms.unwrap.type: io.debezium.transforms.ExtractNewRecordState
+    transforms.unwrap.delete.handling.mode: rewrite
+    transforms.unwrap.add.fields: op,source.ts_ms
+    transforms.unwrap.drop.tombstones: true
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaConnector
+metadata:
+  name: pg-cdc
+  namespace: streaming
+  labels:
+    strimzi.io/cluster: cdc
+spec:
+  class: io.debezium.connector.postgresql.PostgresConnector
+  tasksMax: 1
+  config:
+    database.hostname: pg-source-rw.sources
+    database.port: 5432
+    database.user: debezium
+    database.password: ${secrets:streaming/connect-credentials:pg-debezium-password}
+    database.dbname: ops
+    topic.prefix: pg
+    plugin.name: pgoutput
+    publication.name: dbz_pub
+    publication.autocreate.mode: disabled
+    slot.name: dbz_slot
+    table.include.list: public.payments,public.shipments,public.inventory
+    snapshot.mode: initial
+    decimal.handling.mode: string
+    key.converter: org.apache.kafka.connect.json.JsonConverter
+    key.converter.schemas.enable: false
+    value.converter: org.apache.kafka.connect.json.JsonConverter
+    value.converter.schemas.enable: false
+    transforms: unwrap
+    transforms.unwrap.type: io.debezium.transforms.ExtractNewRecordState
+    transforms.unwrap.delete.handling.mode: rewrite
+    transforms.unwrap.add.fields: op,source.ts_ms
+    transforms.unwrap.drop.tombstones: true
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaConnector
+metadata:
+  name: snowflake-sink
+  namespace: streaming
+  labels:
+    strimzi.io/cluster: cdc
+spec:
+  class: com.snowflake.kafka.connector.SnowflakeStreamingSinkConnector
+  tasksMax: 2
+  config:
+    topics: mysql.shop.customers,mysql.shop.products,mysql.shop.orders,pg.public.payments,pg.public.shipments,pg.public.inventory
+    snowflake.topic2table.map: mysql.shop.customers:MYSQL_CUSTOMERS,mysql.shop.products:MYSQL_PRODUCTS,mysql.shop.orders:MYSQL_ORDERS,pg.public.payments:PG_PAYMENTS,pg.public.shipments:PG_SHIPMENTS,pg.public.inventory:PG_INVENTORY
+    snowflake.url.name: ${secrets:streaming/snowflake-connect:url}
+    snowflake.user.name: ${secrets:streaming/snowflake-connect:user}
+    snowflake.private.key: ${secrets:streaming/snowflake-connect:private_key_body}
+    snowflake.role.name: ${secrets:streaming/snowflake-connect:role}
+    snowflake.database.name: ${secrets:streaming/snowflake-connect:database}
+    snowflake.schema.name: CDC
+    snowflake.streaming.validate.compatibility.with.classic: false
+    snowflake.compatibility.enable.column.identifier.normalization: true
+    key.converter: org.apache.kafka.connect.storage.StringConverter
+    value.converter: org.apache.kafka.connect.json.JsonConverter
+    value.converter.schemas.enable: false
+    errors.tolerance: none
+    errors.log.enable: true

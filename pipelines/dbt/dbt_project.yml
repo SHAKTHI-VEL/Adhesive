@@ -1,0 +1,15 @@
+name: glue_poc
+version: "1.0.0"
+config-version: 2
+profile: glue_poc
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+# All models land in the ANALYTICS schema from the profile, so no custom schemas are appended.
+models:
+  glue_poc:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

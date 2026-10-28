@@ -1,0 +1,24 @@
+es:
+  uri: https://logs-es-http.logging.svc:9200
+  sslSkipVerify: true
+
+env:
+  ES_USERNAME: elastic
+
+extraEnvSecrets:
+  ES_PASSWORD:
+    secret: logs-es-elastic-user
+    key: elastic
+
+nodeSelector:
+  karpenter.sh/nodepool: general
+
+serviceMonitor:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    memory: 128Mi

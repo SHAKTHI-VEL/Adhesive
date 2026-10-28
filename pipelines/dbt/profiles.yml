@@ -1,0 +1,14 @@
+# Credentials come from the `snowflake` secret, exposed with the prefix SNOWFLAKE_ (see the DAG pod spec).
+glue_poc:
+  target: prod
+  outputs:
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_account') }}"
+      user: "{{ env_var('SNOWFLAKE_user') }}"
+      private_key: "{{ env_var('SNOWFLAKE_private_key') }}"
+      role: "{{ env_var('SNOWFLAKE_transformer_role') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_warehouse') }}"
+      database: "{{ env_var('SNOWFLAKE_database') }}"
+      schema: ANALYTICS
+      threads: 4

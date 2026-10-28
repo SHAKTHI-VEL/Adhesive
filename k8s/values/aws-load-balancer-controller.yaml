@@ -1,0 +1,21 @@
+replicaCount: 1
+clusterName: ${cluster_name}
+region: ${region}
+vpcId: ${vpc_id}
+
+serviceAccount:
+  name: aws-load-balancer-controller
+
+nodeSelector:
+  role: system
+
+tolerations:
+  - key: CriticalAddonsOnly
+    operator: Exists
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

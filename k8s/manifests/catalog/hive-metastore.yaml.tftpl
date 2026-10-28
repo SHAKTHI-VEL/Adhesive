@@ -1,0 +1,132 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: hive-metastore
+  namespace: catalog
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: hive-metastore-db
+  namespace: catalog
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { kind: ClusterSecretStore, name: aws-sm }
+  target:
+    name: hive-metastore-db
+  data:
+    - { secretKey: username, remoteRef: { key: glue-oss-poc/platform-db, property: hive_metastore_user } }
+    - { secretKey: password, remoteRef: { key: glue-oss-poc/platform-db, property: hive_metastore_password } }
+---
+# The image envsubsts its own core-site/metastore-site and then links files from
+# HIVE_CUSTOM_CONF_DIR over them, so the rendered files below win.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hive-metastore-conf
+  namespace: catalog
+data:
+  metastore-site.xml.template: |
+    <configuration>
+      <property><name>metastore.thrift.uris</name><value>thrift://0.0.0.0:9083</value></property>
+      <!-- Hive 4 rejects external tables (all Iceberg tables) located inside the managed root, so the two must differ. -->
+      <property><name>metastore.warehouse.dir</name><value>s3a://${lake_bucket}/managed</value></property>
+      <!-- Iceberg's HiveCatalog reads the hive.-prefixed keys directly, which do not alias the metastore.* ones;
+           unset, CREATE NAMESPACE through the REST catalog fails on a fresh metastore. -->
+      <property><name>metastore.warehouse.external.dir</name><value>s3a://${lake_bucket}/warehouse</value></property>
+      <property><name>hive.metastore.warehouse.dir</name><value>s3a://${lake_bucket}/managed</value></property>
+      <property><name>hive.metastore.warehouse.external.dir</name><value>s3a://${lake_bucket}/warehouse</value></property>
+      <property><name>javax.jdo.option.ConnectionDriverName</name><value>org.postgresql.Driver</value></property>
+      <property><name>javax.jdo.option.ConnectionURL</name><value>jdbc:postgresql://platform-db-rw.platform-db:5432/hive_metastore</value></property>
+      <property><name>javax.jdo.option.ConnectionUserName</name><value>@DB_USER@</value></property>
+      <property><name>javax.jdo.option.ConnectionPassword</name><value>@DB_PASSWORD@</value></property>
+      <property><name>metastore.event.db.notification.api.auth</name><value>false</value></property>
+      <!-- Iceberg REST catalog: Hive 4 dropped the legacy get_table call Iceberg's Hive client makes. -->
+      <property><name>metastore.catalog.servlet.port</name><value>9001</value></property>
+      <property><name>metastore.catalog.servlet.auth</name><value>none</value></property>
+    </configuration>
+  core-site.xml: |
+    <configuration>
+      <property><name>fs.s3a.impl</name><value>org.apache.hadoop.fs.s3a.S3AFileSystem</value></property>
+      <property><name>fs.s3a.aws.credentials.provider</name><value>software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider</value></property>
+      <property><name>fs.s3a.endpoint.region</name><value>${region}</value></property>
+    </configuration>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hive-metastore
+  namespace: catalog
+spec:
+  selector: { app.kubernetes.io/name: hive-metastore }
+  ports:
+    - { name: thrift, port: 9083 }
+    - { name: iceberg-rest, port: 9001 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hive-metastore
+  namespace: catalog
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: hive-metastore }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: hive-metastore }
+      # Config is mounted with subPath, which never refreshes; a changed checksum forces a rollout.
+      annotations: { config-checksum: "${config_checksum}" }
+    spec:
+      serviceAccountName: hive-metastore
+      nodeSelector: { karpenter.sh/nodepool: general }
+      initContainers:
+        - name: prepare
+          image: curlimages/curl:8.11.1
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              curl -fsSL -o /ext-jars/postgresql-42.7.4.jar https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.4/postgresql-42.7.4.jar
+              curl -fsSL -o /ext-jars/hadoop-aws-3.4.1.jar https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-aws/3.4.1/hadoop-aws-3.4.1.jar
+              curl -fsSL -o /ext-jars/bundle-2.24.6.jar https://repo1.maven.org/maven2/software/amazon/awssdk/bundle/2.24.6/bundle-2.24.6.jar
+              sed -e "s|@DB_USER@|$DB_USER|" -e "s|@DB_PASSWORD@|$DB_PASSWORD|" /template/metastore-site.xml.template > /conf/metastore-site.xml
+              cp /template/core-site.xml /conf/core-site.xml
+          env:
+            - { name: DB_USER, valueFrom: { secretKeyRef: { name: hive-metastore-db, key: username } } }
+            - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: hive-metastore-db, key: password } } }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+          volumeMounts:
+            - { name: ext-jars, mountPath: /ext-jars }
+            - { name: conf, mountPath: /conf }
+            - { name: template, mountPath: /template }
+      containers:
+        - name: metastore
+          image: apache/hive:standalone-metastore-4.1.0
+          env:
+            - { name: SERVICE_NAME, value: metastore }
+            - { name: DB_DRIVER, value: postgres }
+            # The 4.1.0 image has no `find`, so its HIVE_CUSTOM_CONF_DIR linking never runs; mount the files instead.
+            - { name: HADOOP_CONF_DIR, value: /opt/hive/conf }
+            - { name: HIVE_WAREHOUSE_PATH, value: /warehouse }
+            - { name: SERVICE_OPTS, value: "-Xms512m -Xmx768m" }
+            # The 4.1.0 entrypoint does not copy /tmp/ext-jars into the lib dir, so put them on the classpath.
+            - { name: HADOOP_CLASSPATH, value: "/tmp/ext-jars/*" }
+          ports: [{ name: thrift, containerPort: 9083 }, { name: iceberg-rest, containerPort: 9001 }]
+          readinessProbe:
+            tcpSocket: { port: 9083 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 250m, memory: 1Gi }
+            limits: { memory: 1536Mi }
+          volumeMounts:
+            - { name: ext-jars, mountPath: /tmp/ext-jars }
+            - { name: conf, mountPath: /opt/hive/conf/metastore-site.xml, subPath: metastore-site.xml }
+            - { name: conf, mountPath: /opt/hive/conf/core-site.xml, subPath: core-site.xml }
+      volumes:
+        - { name: ext-jars, emptyDir: {} }
+        - { name: conf, emptyDir: {} }
+        - { name: template, configMap: { name: hive-metastore-conf } }

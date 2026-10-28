@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Full batch copies written by the Spark jobs (Iceberg -> Snowflake).
+    schema: RAW
+    tables:
+      - { name: mysql_customers }
+      - { name: mysql_products }
+      - { name: mysql_orders }
+      - { name: pg_payments }
+      - { name: pg_shipments }
+      - { name: pg_inventory }
+
+  - name: cdc
+    description: Change events written by Debezium through Kafka (Snowpipe Streaming).
+    schema: CDC
+    tables:
+      - { name: mysql_orders }
+      - { name: pg_payments }
+      - { name: pg_shipments }

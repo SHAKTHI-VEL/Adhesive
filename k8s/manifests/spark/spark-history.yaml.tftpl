@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: spark-history
+  namespace: spark
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spark-history-nginx
+  namespace: spark
+data:
+  default.conf: |
+    # The ALB cannot rewrite paths and the History Server only serves at "/", so strip the
+    # /spark-history prefix here. spark.ui.proxyBase makes Spark emit prefixed links, which
+    # only works behind a proxy that does this.
+    server {
+      listen 18080;
+      location = /spark-history { return 302 /spark-history/; }
+      location /spark-history/ {
+        proxy_pass http://127.0.0.1:18081/;
+        proxy_set_header Host $host;
+      }
+      location / {
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $host;
+      }
+    }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spark-history
+  namespace: spark
+spec:
+  selector: { app.kubernetes.io/name: spark-history }
+  ports:
+    - { name: http, port: 18080 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-history
+  namespace: spark
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: spark-history }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: spark-history }
+    spec:
+      serviceAccountName: spark-history
+      nodeSelector: { karpenter.sh/nodepool: general }
+      containers:
+        - name: history
+          image: ${spark_image}
+          command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.history.HistoryServer"]
+          env:
+            - name: SPARK_HISTORY_OPTS
+              value: >-
+                -Dspark.history.fs.logDirectory=s3a://${events_bucket}/events
+                -Dspark.ui.proxyBase=/spark-history
+                -Dspark.history.ui.port=18081
+                -Dspark.hadoop.fs.s3a.aws.credentials.provider=com.amazonaws.auth.DefaultAWSCredentialsProviderChain
+                -Dspark.hadoop.fs.s3a.endpoint.region=${region}
+                -Dspark.history.fs.update.interval=30s
+            - { name: SPARK_DAEMON_MEMORY, value: 384m }
+          ports: [{ name: history, containerPort: 18081 }]
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 768Mi }
+        - name: proxy
+          image: public.ecr.aws/nginx/nginx:1.27-alpine
+          ports: [{ name: http, containerPort: 18080 }]
+          readinessProbe:
+            httpGet: { path: /spark-history/, port: 18080 }
+            initialDelaySeconds: 20
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { memory: 64Mi }
+          volumeMounts:
+            - { name: nginx-conf, mountPath: /etc/nginx/conf.d }
+      volumes:
+        - name: nginx-conf
+          configMap: { name: spark-history-nginx }

@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kibana-saved-searches
+  namespace: logging
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      nodeSelector:
+        karpenter.sh/nodepool: general
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1
+          env:
+            - name: ES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: logs-es-elastic-user
+                  key: elastic
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              KB=http://kibana-kb-http.logging.svc:5601/kibana
+              until curl -sS -u "elastic:$ES_PASSWORD" "$KB/api/status" | grep -q '"level":"available"'; do sleep 5; done
+              # The data view comes from kibana-bootstrap; wait for it.
+              until curl -sS -f -u "elastic:$ES_PASSWORD" "$KB/api/data_views/data_view/logs-k8s" >/dev/null; do sleep 5; done
+              save() {
+                body=$(printf '{"attributes":{"title":"%s","columns":["kubernetes.pod_name","log"],"sort":[["@timestamp","desc"]],"kibanaSavedObjectMeta":{"searchSourceJSON":"{\\"query\\":{\\"language\\":\\"kuery\\",\\"query\\":\\"%s\\"},\\"filter\\":[],\\"indexRefName\\":\\"kibanaSavedObjectMeta.searchSourceJSON.index\\"}"}},"references":[{"id":"logs-k8s","name":"kibanaSavedObjectMeta.searchSourceJSON.index","type":"index-pattern"}]}' "$2" "$3")
+                curl -sS --fail-with-body -u "elastic:$ES_PASSWORD" -X POST -H 'kbn-xsrf: true' -H 'Content-Type: application/json' \
+                  "$KB/api/saved_objects/search/$1?overwrite=true" -d "$body"; echo
+              }
+              save spark-driver-errors "Spark driver errors" 'kubernetes.namespace_name:spark and kubernetes.labels.spark-role:driver and (log:ERROR or log:Exception)'
+              save airflow-task-logs "Airflow task logs" 'kubernetes.namespace_name:airflow'
+              save debezium-connector-logs "Debezium connector logs" 'kubernetes.namespace_name:streaming and kubernetes.pod_name:cdc-connect*'

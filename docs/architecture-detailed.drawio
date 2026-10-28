@@ -1,0 +1,287 @@
+<mxfile host="app.diagrams.net" agent="generated" version="24.0.0">
+  <diagram id="arch" name="Architecture">
+    <mxGraphModel dx="1700" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1420" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="aws" value="&lt;b&gt;AWS Cloud · ap-south-1&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#232F3E;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="175" width="1440" height="1200" as="geometry" />
+        </mxCell>
+        <mxCell id="vpc" value="&lt;b&gt;VPC · 2 AZs · private subnets · single NAT gateway&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#248814;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#248814;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="aws">
+          <mxGeometry x="15" y="30" width="1400" height="1055" as="geometry" />
+        </mxCell>
+        <mxCell id="eks" value="&lt;b&gt;Amazon EKS · gop-poc · Kubernetes 1.37&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#FFFBF5;strokeColor=#ED7100;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#ED7100;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="vpc">
+          <mxGeometry x="15" y="35" width="1370" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="g_batch" value="&lt;b&gt;Batch ETL · Spark on Kubernetes&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F7F9FC;strokeColor=#2F6FDE;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#2F6FDE;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="eks">
+          <mxGeometry x="340" y="210" width="1010" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="g_obs" value="&lt;b&gt;Observability&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F7F9FC;strokeColor=#0E8E99;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#0E8E99;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="eks">
+          <mxGeometry x="20" y="600" width="1330" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="g_comp" value="&lt;b&gt;Compute · EC2&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F7F9FC;strokeColor=#5F6B7A;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#5F6B7A;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="eks">
+          <mxGeometry x="20" y="870" width="1330" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="g_cdc" value="&lt;b&gt;CDC streaming · Kafka&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F7F9FC;strokeColor=#E8710A;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#E8710A;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="eks">
+          <mxGeometry x="340" y="45" width="1010" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="g_plat" value="&lt;b&gt;Platform controllers&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F7F9FC;strokeColor=#5F6B7A;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#5F6B7A;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="eks">
+          <mxGeometry x="20" y="750" width="1330" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="snow" value="&lt;b&gt;Snowflake · AWS ap-south-1&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F2FAFE;strokeColor=#29B5E8;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#29B5E8;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="285" width="260" height="475" as="geometry" />
+        </mxCell>
+        <mxCell id="g_cat" value="&lt;b&gt;Catalog &amp;amp; metadata&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F7F9FC;strokeColor=#2E9E6B;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#2E9E6B;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="eks">
+          <mxGeometry x="20" y="465" width="560" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="g_src" value="&lt;b&gt;Source databases&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F7F9FC;strokeColor=#5F6B7A;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#5F6B7A;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="eks">
+          <mxGeometry x="20" y="45" width="250" height="215" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#5F6B7A;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="800" width="260" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="g_orch" value="&lt;b&gt;Orchestration &amp;amp; quality&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F7F9FC;strokeColor=#7B5CD6;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontColor=#7B5CD6;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="eks">
+          <mxGeometry x="20" y="280" width="250" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="&lt;b style=&quot;font-size:12px&quot;&gt;Engineer / Browser&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;web UIs over HTTP&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="96" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="alb" value="&lt;b style=&quot;font-size:12px&quot;&gt;Application Load Balancer&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;single, Terraform-owned · /airflow  /grafana  /prometheus  /alertmanager  /kibana  /spark-history  /kafka-ui  ·  / → OpenMetadata&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="320" y="88" width="660" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="tf" value="&lt;b style=&quot;font-size:12px&quot;&gt;Terraform&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;00 bootstrap → 01 infra → 02 platform → 04 snowflake → 03 data&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="92" width="370" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql" value="&lt;b style=&quot;font-size:12px&quot;&gt;MySQL 8.4&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;binlog ROW · GTID&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_src">
+          <mxGeometry x="10" y="37" width="230" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="pg" value="&lt;b style=&quot;font-size:12px&quot;&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;CloudNativePG · logical WAL&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_src">
+          <mxGeometry x="10" y="91" width="230" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="gen" value="&lt;b style=&quot;font-size:12px&quot;&gt;Data generator&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;demo load · scaled 0 ↔ 1&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_src">
+          <mxGeometry x="10" y="145" width="230" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="airflow" value="&lt;b style=&quot;font-size:12px&quot;&gt;Airflow 3&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;API · scheduler · KubernetesExecutor&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B5CD6;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_orch">
+          <mxGeometry x="10" y="33" width="230" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks" value="&lt;b style=&quot;font-size:12px&quot;&gt;Task pods&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;dbt · Great Expectations · OM ingest&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B5CD6;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_orch">
+          <mxGeometry x="10" y="98" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="deb" value="&lt;b style=&quot;font-size:12px&quot;&gt;Debezium source connectors&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;MySQL + Postgres on Kafka Connect&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E8710A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_cdc">
+          <mxGeometry x="15" y="35" width="290" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="kafka" value="&lt;b style=&quot;font-size:12px&quot;&gt;Apache Kafka&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;Strimzi · KRaft · Kafka UI&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E8710A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_cdc">
+          <mxGeometry x="345" y="35" width="260" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="sink" value="&lt;b style=&quot;font-size:12px&quot;&gt;Snowflake sink connector&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;Snowpipe Streaming · key-pair auth&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E8710A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_cdc">
+          <mxGeometry x="645" y="35" width="350" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="sparkop" value="&lt;b style=&quot;font-size:12px&quot;&gt;Spark Operator&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;SparkApplication CRDs&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2F6FDE;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_batch">
+          <mxGeometry x="15" y="45" width="250" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="sparkrun" value="&lt;b style=&quot;font-size:12px&quot;&gt;Spark 3.5 driver + executors&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;JDBC → Iceberg → Snowflake · spot pool&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2F6FDE;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_batch">
+          <mxGeometry x="310" y="45" width="330" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="hms" value="&lt;b style=&quot;font-size:12px&quot;&gt;Hive Metastore 4&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;Iceberg REST catalog · metadata in platform-db&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E9E6B;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_batch">
+          <mxGeometry x="310" y="140" width="330" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="sparkhist" value="&lt;b style=&quot;font-size:12px&quot;&gt;Spark History Server&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;event logs from S3 · nginx path proxy&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2F6FDE;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_batch">
+          <mxGeometry x="685" y="140" width="310" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="om" value="&lt;b style=&quot;font-size:12px&quot;&gt;OpenMetadata&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;catalog · lineage · discovery&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E9E6B;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_cat">
+          <mxGeometry x="15" y="35" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pdb" value="&lt;b style=&quot;font-size:12px&quot;&gt;platform-db&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;CNPG · Airflow, Hive, OpenMetadata&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E9E6B;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_cat">
+          <mxGeometry x="295" y="35" width="250" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="alertm" value="&lt;b style=&quot;font-size:12px&quot;&gt;Alertmanager&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;PrometheusRules&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0E8E99;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_obs">
+          <mxGeometry x="15" y="40" width="200" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="prom" value="&lt;b style=&quot;font-size:12px&quot;&gt;Prometheus&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;ServiceMonitors · exporters&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0E8E99;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_obs">
+          <mxGeometry x="235" y="40" width="200" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="grafana" value="&lt;b style=&quot;font-size:12px&quot;&gt;Grafana&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;dashboards · Glue POC overview&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0E8E99;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_obs">
+          <mxGeometry x="455" y="40" width="200" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="fb" value="&lt;b style=&quot;font-size:12px&quot;&gt;Fluent Bit&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;DaemonSet · tails pod logs&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0E8E99;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_obs">
+          <mxGeometry x="675" y="40" width="200" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="es" value="&lt;b style=&quot;font-size:12px&quot;&gt;Elasticsearch 9&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;ECK · logs-k8s-* · 2-day ILM&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0E8E99;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_obs">
+          <mxGeometry x="895" y="40" width="200" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="kibana" value="&lt;b style=&quot;font-size:12px&quot;&gt;Kibana&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;saved searches · Discover&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0E8E99;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_obs">
+          <mxGeometry x="1115" y="40" width="200" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="karp" value="&lt;b style=&quot;font-size:12px&quot;&gt;Karpenter&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;NodePools general + spark&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_plat">
+          <mxGeometry x="15" y="35" width="310" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lbc" value="&lt;b style=&quot;font-size:12px&quot;&gt;AWS Load Balancer Controller&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;TargetGroupBindings&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_plat">
+          <mxGeometry x="345" y="35" width="310" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="eso" value="&lt;b style=&quot;font-size:12px&quot;&gt;External Secrets Operator&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;Secrets Manager → Kubernetes Secrets&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_plat">
+          <mxGeometry x="675" y="35" width="310" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="ops" value="&lt;b style=&quot;font-size:12px&quot;&gt;Operators&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;CNPG · Strimzi · Spark · ECK&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_plat">
+          <mxGeometry x="1005" y="35" width="310" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="ng_sys" value="&lt;b style=&quot;font-size:12px&quot;&gt;System node group&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;2 × m7i-flex.large · on-demand&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_comp">
+          <mxGeometry x="15" y="35" width="420" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="ng_gen" value="&lt;b style=&quot;font-size:12px&quot;&gt;NodePool: general&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;spot → on-demand · 24 vCPU cap&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_comp">
+          <mxGeometry x="455" y="35" width="420" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="ng_spark" value="&lt;b style=&quot;font-size:12px&quot;&gt;NodePool: spark&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;spot only · tainted workload=spark · 8 vCPU cap&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5F6B7A;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="g_comp">
+          <mxGeometry x="895" y="35" width="420" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="iam" value="&lt;b style=&quot;font-size:12px&quot;&gt;IAM · EKS Pod Identity&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;no static AWS keys&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="aws">
+          <mxGeometry x="20" y="1120" width="250" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sm" value="&lt;b style=&quot;font-size:12px&quot;&gt;Secrets Manager&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;generated credentials&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="aws">
+          <mxGeometry x="290" y="1120" width="250" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ecr" value="&lt;b style=&quot;font-size:12px&quot;&gt;ECR&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;spark · airflow · dbt-gx · kafka-connect&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="aws">
+          <mxGeometry x="560" y="1120" width="290" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s3ev" value="&lt;b style=&quot;font-size:12px&quot;&gt;S3 · spark-events&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;Spark event logs&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="aws">
+          <mxGeometry x="870" y="1120" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s3lake" value="&lt;b style=&quot;font-size:12px&quot;&gt;S3 · lake&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;Iceberg bronze (warehouse/)&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="aws">
+          <mxGeometry x="1150" y="1120" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="snow_cdc" value="&lt;b style=&quot;font-size:12px&quot;&gt;CDC schema&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;6 tables · Snowpipe Streaming&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#29B5E8;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="snow">
+          <mxGeometry x="15" y="38" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="snow_raw" value="&lt;b style=&quot;font-size:12px&quot;&gt;RAW schema&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;6 tables · Spark connector&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#29B5E8;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="snow">
+          <mxGeometry x="15" y="199" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="snow_an" value="&lt;b style=&quot;font-size:12px&quot;&gt;ANALYTICS schema&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#5F6B7A&quot;&gt;dbt: stg_* · fct_orders&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#29B5E8;strokeWidth=2;fontColor=#1F2A37;fontSize=11;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="snow">
+          <mxGeometry x="15" y="377" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Glue-on-Kubernetes: open-source data platform on AWS EKS" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=24;fontColor=#1F2A37;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1300" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Batch ETL and CDC streaming into Snowflake, with catalog, lineage and observability. Terraform-provisioned, one ALB, Karpenter autoscaling." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=12;fontColor=#5F6B7A;" vertex="1" parent="1">
+          <mxGeometry x="20" y="50" width="1500" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="aws_svc" value="AWS managed services" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#5F6B7A;fontStyle=1;" vertex="1" parent="aws">
+          <mxGeometry x="20" y="1093" width="500" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="snow_note" value="GLUE_POC · X-Small warehouse, 60 s auto-suspend" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10;fontColor=#5F6B7A;" vertex="1" parent="snow">
+          <mxGeometry x="15" y="443" width="230" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg0" value="Batch ETL data flow" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#1F2A37;" vertex="1" parent="legend">
+          <mxGeometry x="72" y="35" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg1" value="CDC streaming flow" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#1F2A37;" vertex="1" parent="legend">
+          <mxGeometry x="72" y="69" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg2" value="Orchestration · metadata" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#1F2A37;" vertex="1" parent="legend">
+          <mxGeometry x="72" y="103" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg3" value="Logs · metrics · alerts" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#1F2A37;" vertex="1" parent="legend">
+          <mxGeometry x="72" y="137" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legline0" value="" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#2F6FDE;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1508" y="845" as="sourcePoint" />
+            <mxPoint x="1552" y="845" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legline1" value="" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#E8710A;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1508" y="879" as="sourcePoint" />
+            <mxPoint x="1552" y="879" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legline2" value="" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#7B5CD6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1508" y="913" as="sourcePoint" />
+            <mxPoint x="1552" y="913" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legline3" value="" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#0E8E99;dashed=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1508" y="947" as="sourcePoint" />
+            <mxPoint x="1552" y="947" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_user_alb" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#232F3E;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="user" target="alb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_alb_eks" value="path-based routing · TargetGroupBindings (IP targets)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#232F3E;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.438;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="alb" target="eks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_tf_aws" value="terraform apply" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#5F6B7A;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#5F6B7A;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8646;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tf" target="aws">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_src_deb" value="binlog · WAL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#E8710A;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#E8710A;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.31627906976744186;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="g_src" target="deb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_deb_kafka" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#E8710A;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#E8710A;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="deb" target="kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_kafka_sink" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#E8710A;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#E8710A;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="kafka" target="sink">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sink_cdc" value="Snowpipe" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#E8710A;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#E8710A;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sink" target="snow_cdc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_src_spark" value="JDBC incremental read" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#2F6FDE;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#2F6FDE;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8604651162790697;exitDx=0;exitDy=0;entryX=0.30303030303030304;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="g_src" target="sparkrun">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="470" />
+              <mxPoint x="360" y="435" />
+              <mxPoint x="800" y="435" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_op_run" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#2F6FDE;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#2F6FDE;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sparkop" target="sparkrun">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_run_hms" value="Iceberg REST catalog" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#2E9E6B;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;fontSize=10;fontColor=#2E9E6B;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sparkrun" target="hms">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_run_raw" value="load RAW" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#2F6FDE;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#2F6FDE;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sparkrun" target="snow_raw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_run_s3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#2F6FDE;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#2F6FDE;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0.9230769230769231;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sparkrun" target="s3lake">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1410" y="543" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_air_op" value="submit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#7B5CD6;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#7B5CD6;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="airflow" target="sparkop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="581" />
+              <mxPoint x="350" y="527" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_tasks_snow" value="dbt build · Great Expectations" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#7B5CD6;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#7B5CD6;labelBackgroundColor=#FFFFFF;exitX=0.92;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tasks" target="snow_an">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="292" y="692" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_tasks_om" value="ingest metadata" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#7B5CD6;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#7B5CD6;labelBackgroundColor=#FFFFFF;exitX=0.68;exitY=1;exitDx=0;exitDy=0;entryX=0.6;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tasks" target="om">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prom_alert" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#0E8E99;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#0E8E99;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="prom" target="alertm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prom_graf" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#0E8E99;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#0E8E99;labelBackgroundColor=#FFFFFF;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="prom" target="grafana">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fb_es" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#0E8E99;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#0E8E99;labelBackgroundColor=#FFFFFF;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="fb" target="es">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_es_kib" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=8;strokeColor=#0E8E99;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;fontColor=#0E8E99;labelBackgroundColor=#FFFFFF;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="es" target="kibana">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

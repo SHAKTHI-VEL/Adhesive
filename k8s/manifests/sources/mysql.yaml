@@ -1,0 +1,148 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mysql-credentials
+  namespace: sources
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-sm
+  target:
+    name: mysql-credentials
+  data:
+    - { secretKey: root-password, remoteRef: { key: glue-oss-poc/mysql, property: root_password } }
+    - { secretKey: app-password, remoteRef: { key: glue-oss-poc/mysql, property: app_password } }
+    - { secretKey: debezium-password, remoteRef: { key: glue-oss-poc/mysql, property: debezium_password } }
+---
+# Shell script (not .sql) so passwords come from env instead of living in a ConfigMap.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-init
+  namespace: sources
+data:
+  01-init.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    mysql -uroot -p"${MYSQL_ROOT_PASSWORD}" <<SQL
+    CREATE DATABASE IF NOT EXISTS shop;
+    USE shop;
+    CREATE TABLE customers (
+      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(120) NOT NULL,
+      email VARCHAR(200) NOT NULL,
+      country VARCHAR(2) NOT NULL,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    );
+    CREATE TABLE products (
+      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(200) NOT NULL,
+      category VARCHAR(60) NOT NULL,
+      price DECIMAL(10,2) NOT NULL,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    );
+    CREATE TABLE orders (
+      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+      customer_id BIGINT NOT NULL,
+      product_id BIGINT NOT NULL,
+      quantity INT NOT NULL,
+      amount DECIMAL(12,2) NOT NULL,
+      status VARCHAR(20) NOT NULL,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      KEY idx_orders_updated_at (updated_at)
+    );
+    CREATE USER 'app'@'%' IDENTIFIED BY '${APP_PASSWORD}';
+    GRANT ALL ON shop.* TO 'app'@'%';
+    CREATE USER 'debezium'@'%' IDENTIFIED BY '${DEBEZIUM_PASSWORD}';
+    GRANT SELECT, RELOAD, SHOW DATABASES, REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO 'debezium'@'%';
+    -- The exporter sidecar connects over loopback, so it needs no password.
+    CREATE USER 'exporter'@'localhost' IDENTIFIED BY '' WITH MAX_USER_CONNECTIONS 3;
+    GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'exporter'@'localhost';
+    SQL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: sources
+  labels: { app.kubernetes.io/name: mysql }
+spec:
+  selector: { app.kubernetes.io/name: mysql }
+  ports:
+    - { name: mysql, port: 3306 }
+    - { name: metrics, port: 9104 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+  namespace: sources
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: mysql }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: mysql }
+      annotations:
+        karpenter.sh/do-not-disrupt: "true"
+    spec:
+      nodeSelector: { karpenter.sh/nodepool: general }
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          args:
+            - --binlog-format=ROW
+            - --binlog-row-image=FULL
+            - --gtid-mode=ON
+            - --enforce-gtid-consistency=ON
+            - --server-id=1
+          env:
+            - { name: MYSQL_ROOT_PASSWORD, valueFrom: { secretKeyRef: { name: mysql-credentials, key: root-password } } }
+            - { name: APP_PASSWORD, valueFrom: { secretKeyRef: { name: mysql-credentials, key: app-password } } }
+            - { name: DEBEZIUM_PASSWORD, valueFrom: { secretKeyRef: { name: mysql-credentials, key: debezium-password } } }
+          ports: [{ name: mysql, containerPort: 3306 }]
+          readinessProbe:
+            exec: { command: ["sh", "-c", "mysqladmin ping -uroot -p\"$MYSQL_ROOT_PASSWORD\""] }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 250m, memory: 1Gi }
+            limits: { memory: 1536Mi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/mysql }
+            - { name: init, mountPath: /docker-entrypoint-initdb.d }
+        - name: exporter
+          image: prom/mysqld-exporter:v0.17.2
+          args:
+            - --mysqld.address=127.0.0.1:3306
+            - --mysqld.username=exporter
+          env:
+            - { name: MYSQLD_EXPORTER_PASSWORD, value: "" }
+          ports: [{ name: metrics, containerPort: 9104 }]
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { memory: 64Mi }
+      volumes:
+        - name: init
+          configMap: { name: mysql-init, defaultMode: 0755 }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: gp3
+        resources: { requests: { storage: 10Gi } }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: mysql
+  namespace: sources
+  labels: { release: kube-prometheus-stack }
+spec:
+  selector:
+    matchLabels: { app.kubernetes.io/name: mysql }
+  endpoints:
+    - { port: metrics, interval: 30s }

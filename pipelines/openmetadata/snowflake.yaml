@@ -1,0 +1,25 @@
+source:
+  type: snowflake
+  serviceName: snowflake_glue_poc
+  serviceConnection:
+    config:
+      type: Snowflake
+      account: ${SNOWFLAKE_account}
+      username: ${SNOWFLAKE_user}
+      privateKey: ${SNOWFLAKE_KEY_JSON}
+      warehouse: ${SNOWFLAKE_warehouse}
+      database: ${SNOWFLAKE_database}
+      role: ${SNOWFLAKE_transformer_role}
+  sourceConfig:
+    config:
+      type: DatabaseMetadata
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: http://openmetadata.catalog:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_JWT_TOKEN}

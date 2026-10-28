@@ -1,0 +1,83 @@
+# Chart / app 2.0.5. Postgres on platform-db, search on the ECK "logs" cluster (index prefix "om").
+replicaCount: 1
+
+nodeSelector:
+  karpenter.sh/nodepool: general
+
+openmetadata:
+  config:
+    deployPipelinesConfig:
+      enabled: false
+    elasticsearch:
+      host: logs-es-http.logging
+      searchType: elasticsearch
+      port: 9200
+      scheme: https
+      clusterAlias: om
+      trustStore:
+        enabled: true
+        path: /trust/truststore.jks
+        password:
+          secretRef: elasticsearch-truststore-secrets
+          secretKey: openmetadata-elasticsearch-truststore-password
+      auth:
+        enabled: true
+        username: elastic
+        password:
+          secretRef: openmetadata-es
+          secretKey: password
+    database:
+      host: platform-db-rw.platform-db
+      port: 5432
+      driverClass: org.postgresql.Driver
+      dbScheme: postgresql
+      databaseName: openmetadata
+      auth:
+        username: openmetadata
+        password:
+          secretRef: openmetadata-db
+          secretKey: password
+      dbParams: ""
+    # Ingestion runs from Airflow via the metadata CLI, so the server needs no pipeline client.
+    pipelineServiceClientConfig:
+      enabled: false
+
+extraEnvs:
+  - name: OPENMETADATA_HEAP_OPTS
+    value: "-Xms1g -Xmx1g"
+
+resources:
+  requests: { cpu: 500m, memory: 2Gi }
+  limits: { memory: 3Gi }
+
+# The ECK CA is imported into a JKS truststore the server can read.
+extraInitContainers:
+  - name: build-truststore
+    image: eclipse-temurin:17-jre
+    command:
+      - sh
+      - -c
+      - >-
+        keytool -importcert -noprompt -storetype JKS -alias eck-ca
+        -file /es-ca/ca.crt -keystore /trust/truststore.jks
+        -storepass "$TRUSTSTORE_PASSWORD"
+    env:
+      - name: TRUSTSTORE_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: elasticsearch-truststore-secrets
+            key: openmetadata-elasticsearch-truststore-password
+    volumeMounts:
+      - { name: trust, mountPath: /trust }
+      - { name: es-ca, mountPath: /es-ca }
+
+extraVolumes:
+  - name: trust
+    emptyDir: {}
+  - name: es-ca
+    secret:
+      secretName: openmetadata-es-ca
+
+extraVolumeMounts:
+  - name: trust
+    mountPath: /trust

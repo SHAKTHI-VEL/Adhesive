@@ -1,0 +1,22 @@
+source:
+  type: dbt
+  serviceName: snowflake_glue_poc
+  sourceConfig:
+    config:
+      type: DBT
+      dbtConfigSource:
+        dbtConfigType: local
+        dbtCatalogFilePath: /opt/dbt/target/catalog.json
+        dbtManifestFilePath: /opt/dbt/target/manifest.json
+        dbtRunResultsFilePath: /opt/dbt/target/run_results.json
+      dbtUpdateDescriptions: true
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: http://openmetadata.catalog:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_JWT_TOKEN}

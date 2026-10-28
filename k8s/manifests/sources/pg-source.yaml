@@ -1,0 +1,83 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: pg-app
+  namespace: sources
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { kind: ClusterSecretStore, name: aws-sm }
+  target:
+    name: pg-app
+    template:
+      type: kubernetes.io/basic-auth
+  data:
+    - { secretKey: username, remoteRef: { key: glue-oss-poc/postgres, property: app_user } }
+    - { secretKey: password, remoteRef: { key: glue-oss-poc/postgres, property: app_password } }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: pg-debezium
+  namespace: sources
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { kind: ClusterSecretStore, name: aws-sm }
+  target:
+    name: pg-debezium
+    template:
+      type: kubernetes.io/basic-auth
+  data:
+    - { secretKey: username, remoteRef: { key: glue-oss-poc/postgres, property: debezium_user } }
+    - { secretKey: password, remoteRef: { key: glue-oss-poc/postgres, property: debezium_password } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-source
+  namespace: sources
+spec:
+  instances: 1
+  storage: { size: 10Gi, storageClass: gp3 }
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { memory: 768Mi }
+  affinity:
+    nodeSelector: { karpenter.sh/nodepool: general }
+  inheritedMetadata:
+    annotations:
+      karpenter.sh/do-not-disrupt: "true"
+  postgresql:
+    parameters:
+      wal_level: logical
+      max_replication_slots: "10"
+      max_wal_senders: "10"
+  monitoring:
+    enablePodMonitor: true
+  bootstrap:
+    initdb:
+      database: ops
+      owner: app
+      secret: { name: pg-app }
+      postInitApplicationSQL:
+        - |
+          CREATE OR REPLACE FUNCTION touch_updated_at() RETURNS trigger AS $fn$
+          BEGIN NEW.updated_at = now(); RETURN NEW; END; $fn$ LANGUAGE plpgsql
+        - CREATE TABLE payments (id BIGSERIAL PRIMARY KEY, order_id BIGINT NOT NULL, method TEXT NOT NULL, amount NUMERIC(12,2) NOT NULL, status TEXT NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())
+        - CREATE TABLE shipments (id BIGSERIAL PRIMARY KEY, order_id BIGINT NOT NULL, carrier TEXT NOT NULL, status TEXT NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())
+        - CREATE TABLE inventory (id BIGSERIAL PRIMARY KEY, product_id BIGINT NOT NULL, stock INT NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())
+        - CREATE TRIGGER payments_touch BEFORE UPDATE ON payments FOR EACH ROW EXECUTE FUNCTION touch_updated_at()
+        - CREATE TRIGGER shipments_touch BEFORE UPDATE ON shipments FOR EACH ROW EXECUTE FUNCTION touch_updated_at()
+        - CREATE TRIGGER inventory_touch BEFORE UPDATE ON inventory FOR EACH ROW EXECUTE FUNCTION touch_updated_at()
+        # Created here so the grants below work; managed.roles then sets the password from the Secret.
+        - CREATE ROLE debezium LOGIN REPLICATION
+        - CREATE PUBLICATION dbz_pub FOR TABLE payments, shipments, inventory
+        - GRANT SELECT ON ALL TABLES IN SCHEMA public TO debezium
+        - GRANT ALL ON ALL TABLES IN SCHEMA public TO app
+        - GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO app
+  managed:
+    roles:
+      - name: debezium
+        ensure: present
+        login: true
+        replication: true
+        passwordSecret: { name: pg-debezium }

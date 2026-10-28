@@ -1,0 +1,28 @@
+source:
+  type: airflow
+  serviceName: airflow_glue_poc
+  serviceConnection:
+    config:
+      type: Airflow
+      hostPort: http://airflow-api-server.airflow:8080
+      numberOfStatus: 10
+      connection:
+        type: Postgres
+        username: ${AIRFLOW_DB_USER}
+        authType:
+          password: ${AIRFLOW_DB_PASSWORD}
+        hostPort: platform-db-rw.platform-db:5432
+        database: airflow
+  sourceConfig:
+    config:
+      type: PipelineMetadata
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: http://openmetadata.catalog:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_JWT_TOKEN}

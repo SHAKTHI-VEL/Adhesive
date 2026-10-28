@@ -1,0 +1,123 @@
+# Chart 1.22.0 / Airflow 3.2.2. KubernetesExecutor, metadata DB on platform-db.
+executor: KubernetesExecutor
+
+images:
+  airflow:
+    repository: ${airflow_repository}
+    tag: latest
+    pullPolicy: Always
+  # KubernetesExecutor workers use this one, and it defaults to IfNotPresent: a node that cached an
+  # older `latest` would run stale DAG code.
+  pod_template:
+    pullPolicy: Always
+
+# Task pods and all components run on the general Karpenter pool.
+nodeSelector:
+  karpenter.sh/nodepool: general
+
+env:
+  - { name: SPARK_IMAGE, value: "${spark_image}" }
+  - { name: DBT_GX_IMAGE, value: "${dbt_gx_image}" }
+  - { name: LAKE_BUCKET, value: "${lake_bucket}" }
+  - { name: EVENTS_BUCKET, value: "${events_bucket}" }
+
+postgresql:
+  enabled: false
+
+data:
+  metadataSecretName: airflow-secrets
+
+fernetKeySecretName: airflow-secrets
+webserverSecretKeySecretName: airflow-secrets
+apiSecretKeySecretName: airflow-secrets
+jwtSecretName: airflow-secrets
+
+config:
+  api:
+    base_url: http://${alb}/airflow
+  core:
+    load_examples: "False"
+  logging:
+    # Fluent Bit ships container logs to Elasticsearch.
+    remote_logging: "False"
+
+# Airflow 3 serves the UI and API from the api-server, so the ALB targets it on 8080.
+apiServer:
+  replicas: 1
+  resources:
+    requests: { cpu: 250m, memory: 768Mi }
+    limits: { memory: 1Gi }
+  startupProbe:
+    initialDelaySeconds: 20
+    failureThreshold: 30
+    periodSeconds: 10
+
+scheduler:
+  replicas: 1
+  resources:
+    requests: { cpu: 250m, memory: 768Mi }
+    limits: { memory: 1Gi }
+
+dagProcessor:
+  enabled: true
+  replicas: 1
+  resources:
+    requests: { cpu: 100m, memory: 512Mi }
+    limits: { memory: 768Mi }
+
+triggerer:
+  replicas: 1
+  persistence:
+    enabled: false
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { memory: 640Mi }
+
+webserver:
+  enabled: false
+
+flower:
+  enabled: false
+
+redis:
+  enabled: false
+
+pgbouncer:
+  enabled: false
+
+statsd:
+  enabled: true
+  resources:
+    requests: { cpu: 25m, memory: 48Mi }
+    limits: { memory: 96Mi }
+
+# Pod Identity in 01-infra binds the "airflow-worker" service account.
+workers:
+  serviceAccount:
+    create: true
+    name: airflow-worker
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { memory: 768Mi }
+
+# Hook-based jobs time out under Terraform, so run them as plain Jobs.
+migrateDatabaseJob:
+  useHelmHooks: false
+
+createUserJob:
+  useHelmHooks: false
+  env:
+    - name: ADMIN_USER
+      valueFrom: { secretKeyRef: { name: airflow-secrets, key: admin-user } }
+    - name: ADMIN_PASSWORD
+      valueFrom: { secretKeyRef: { name: airflow-secrets, key: admin-password } }
+  args:
+    - bash
+    - -c
+    - >-
+      exec airflow users create -r Admin -u "$ADMIN_USER" -p "$ADMIN_PASSWORD"
+      -e admin@example.com -f Admin -l User
+
+logs:
+  persistence:
+    enabled: false

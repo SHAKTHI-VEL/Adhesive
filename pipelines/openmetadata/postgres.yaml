@@ -1,0 +1,24 @@
+source:
+  type: postgres
+  serviceName: postgres_ops
+  serviceConnection:
+    config:
+      type: Postgres
+      username: ${PG_USER}
+      authType:
+        password: ${PG_PASSWORD}
+      hostPort: pg-source-rw.sources:5432
+      database: ops
+  sourceConfig:
+    config:
+      type: DatabaseMetadata
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: http://openmetadata.catalog:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_JWT_TOKEN}

@@ -1,0 +1,100 @@
+# Templated: ${alb} is the Terraform-owned ALB DNS name.
+fullnameOverride: kps
+
+# EKS manages these control-plane components; they are not scrapable.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+defaultRules:
+  rules:
+    etcd: false
+    kubeControllerManager: false
+    kubeSchedulerAlerting: false
+    kubeProxy: false
+
+prometheusOperator:
+  nodeSelector:
+    karpenter.sh/nodepool: general
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+prometheus:
+  prometheusSpec:
+    routePrefix: /prometheus
+    externalUrl: http://${alb}/prometheus
+    retention: 2d
+    # Pick up every ServiceMonitor/PodMonitor/rule/probe in the cluster, not just this release's.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    nodeSelector:
+      karpenter.sh/nodepool: general
+    resources:
+      requests:
+        cpu: 300m
+        memory: 2Gi
+      limits:
+        memory: 3Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 10Gi
+
+alertmanager:
+  alertmanagerSpec:
+    routePrefix: /alertmanager
+    externalUrl: http://${alb}/alertmanager
+    nodeSelector:
+      karpenter.sh/nodepool: general
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 192Mi
+
+grafana:
+  fullnameOverride: kps-grafana
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  grafana.ini:
+    server:
+      root_url: http://${alb}/grafana/
+      serve_from_sub_path: true
+  nodeSelector:
+    karpenter.sh/nodepool: general
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 384Mi
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+    datasources:
+      enabled: true
+
+kube-state-metrics:
+  nodeSelector:
+    karpenter.sh/nodepool: general
