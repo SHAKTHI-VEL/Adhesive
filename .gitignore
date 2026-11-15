@@ -1,7 +1,7 @@
 *.tfstate*
 .terraform/
 *.tfplan
-tfplan
+tfplan*
 *.pem
 *.p8
 .env
